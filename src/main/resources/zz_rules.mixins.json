@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.zz.rules.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.zz.rules.mixin.ZZRulesMixinPlugin",
+  "mixins": [
+    "AbstractSpellMixin",
+    "BallLightningSpellMixin",
+    "ScrollUseMixin",
+    "CastPacketMixin",
+    "QuickCastPacketMixin",
+    "OnClientCastPacketMixin",
+    "AbstractMagicProjectileMixin",
+    "BallLightningMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
