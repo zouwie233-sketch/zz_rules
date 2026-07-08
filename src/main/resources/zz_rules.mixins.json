@@ -5,14 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.zz.rules.mixin.ZZRulesMixinPlugin",
   "mixins": [
-    "AbstractSpellMixin",
-    "BallLightningSpellMixin",
-    "ScrollUseMixin",
-    "CastPacketMixin",
-    "QuickCastPacketMixin",
-    "OnClientCastPacketMixin",
-    "AbstractMagicProjectileMixin",
-    "BallLightningMixin"
+    "BallLightningMixin",
+    "BallLightningRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

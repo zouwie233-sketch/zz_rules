@@ -1,66 +1,64 @@
-# ZZ's Rules 1.0.8 - Ball Lightning Full Cast Trace
+# ZZ's Rules 1.0.9
 
 Minecraft: 1.21.1  
 NeoForge: 21.1.234  
-Target runtime dependency: Iron's Spells 'n Spellbooks 1.21.1-3.15.4
+Target mod: Iron's Spells 'n Spellbooks 1.21.1-3.15.4
 
-This is a GitHub-ready source package for `zz_rules`.
+## Purpose
 
-## What this build does
+`zz_rules` is a small NeoForge add-on that patches Iron's Spells 'n Spellbooks Ball Lightning hardcoded behavior.
 
-Version 1.0.8 is a diagnostic build for tracing Iron's Spells & Spellbooks Ball Lightning casting and projectile runtime paths.
+Version 1.0.9 is the production/cleanup build after the 1.0.8 full trace diagnostic build.
 
-It traces:
+## Gameplay changes kept
 
-- Scroll use
-- Player right-click item event
-- Cast packet handlers
-- `AbstractSpell.attemptInitiateCast`
-- `AbstractSpell.castSpell`
-- `AbstractSpell.onCast`
-- `BallLightningSpell.onCast`
-- Entity join events
-- `AbstractMagicProjectile.shoot`
-- `AbstractMagicProjectile.tick`
-- `BallLightning` constructor / tick / speed / bounce / lifetime constants
+- Ball Lightning speed: `0.6F -> 1.5F`
+- Ball Lightning block bounce removal threshold: `6 -> 20`
+- Ball Lightning lifetime removal threshold: `100 ticks -> 300 ticks`
 
-It avoids global entity scans.
+## 1.0.9 visual fix
 
-## GitHub build
+Iron's original Ball Lightning renderer starts a late-life scaling animation at `tickCount > 90` with offset `95.0F`, because the original projectile dies near `100 ticks`.
 
-The repository includes the complete Gradle Wrapper files:
+Since ZZ's Rules extends the lifetime to `300 ticks`, 1.0.9 retimes the renderer:
 
-- `gradle/wrapper/gradle-wrapper.jar`
-- `gradle/wrapper/gradle-wrapper.properties`
-- `gradlew`
-- `gradlew.bat`
+- Renderer late-life scale start: `90 -> 290`
+- Renderer late-life scale offset: `95.0F -> 295.0F`
 
-GitHub Actions workflow:
+This prevents the projectile from becoming extremely huge during the extended 100-300 tick lifetime while preserving the original final-moment visual effect.
 
-```text
-.github/workflows/build-mod.yml
-```
+## Diagnostics removed
 
-The workflow runs:
+1.0.8 intentionally traced the full cast chain and wrote many log lines. 1.0.9 removes those heavy diagnostics:
+
+Removed from the runtime package:
+
+- AbstractSpell tracing
+- BallLightningSpell cast tracing
+- Scroll.use tracing
+- CastPacket / QuickCastPacket / OnClientCastPacket tracing
+- EntityJoinLevelEvent tracing
+- per-projectile tick diagnostic logging
+- fallback per-tick speed controller
+
+Kept:
+
+- one startup line
+- compact Mixin plugin load line
+- actual Ball Lightning behavior patches
+
+## Build
+
+Use the bundled Gradle Wrapper:
 
 ```bash
 ./gradlew --no-daemon build
 ```
 
-## Important `.gitignore` rule
+The mod JAR is produced in:
 
-The project ignores normal jar files, but keeps the Gradle wrapper jar:
-
-```gitignore
-*.jar
-!gradle/wrapper/gradle-wrapper.jar
+```text
+build/libs/zz_rules-1.0.9.jar
 ```
 
-Do not delete `gradle/wrapper/gradle-wrapper.jar`.
-
-
-## 1.0.8 GitHub build fix note
-
-This source package intentionally does **not** use `dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS) }` in `settings.gradle`. NeoForge ModDevGradle adds project-level repositories such as `Mojang Minecraft Libraries` while applying the plugin. Enforcing `FAIL_ON_PROJECT_REPOS` makes Gradle fail during configuration before Java compilation starts.
-
-Keep repository declarations in `pluginManagement` only unless you are deliberately changing the NeoForge build model.
+Use only the main JAR in the Minecraft `mods` folder. Do not place the `-sources.jar` file into `mods`.
