@@ -6,12 +6,12 @@ pluginManagement {
     }
 }
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        maven { url = 'https://maven.neoforged.net/releases' }
-        mavenCentral()
-    }
-}
+/*
+ * Do NOT enable central repository lock mode here.
+ * NeoForge ModDevGradle intentionally adds project-level repositories such as
+ * "Mojang Minecraft Libraries" while applying the plugin. If Gradle is configured
+ * to fail on project repositories, the build fails during configuration before
+ * Java compilation starts.
+ */
 
 rootProject.name = 'zz_rules'

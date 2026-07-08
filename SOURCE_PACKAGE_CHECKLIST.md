@@ -29,3 +29,11 @@ Packaging checks performed before export:
 - Mixin config entries have matching Java files
 - Gradle wrapper files are present
 - GitHub Actions uses `./gradlew --no-daemon build`
+
+
+## Fix 1 static check
+
+- `settings.gradle` no longer contains `dependencyResolutionManagement.repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)`.
+- Reason: NeoForge ModDevGradle adds required project repositories, including Mojang libraries, during plugin application.
+- `.gitignore` still ignores ordinary `*.jar` but keeps `!gradle/wrapper/gradle-wrapper.jar`.
+- GitHub Actions uses `./gradlew --no-daemon --stacktrace build` so future failures include useful diagnostics.

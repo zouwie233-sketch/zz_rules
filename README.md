@@ -57,3 +57,10 @@ The project ignores normal jar files, but keeps the Gradle wrapper jar:
 ```
 
 Do not delete `gradle/wrapper/gradle-wrapper.jar`.
+
+
+## 1.0.8 GitHub build fix note
+
+This source package intentionally does **not** use `dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS) }` in `settings.gradle`. NeoForge ModDevGradle adds project-level repositories such as `Mojang Minecraft Libraries` while applying the plugin. Enforcing `FAIL_ON_PROJECT_REPOS` makes Gradle fail during configuration before Java compilation starts.
+
+Keep repository declarations in `pluginManagement` only unless you are deliberately changing the NeoForge build model.
