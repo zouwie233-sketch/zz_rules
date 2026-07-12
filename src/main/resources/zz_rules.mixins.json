@@ -6,9 +6,11 @@
   "plugin": "com.zz.rules.mixin.ZZRulesMixinPlugin",
   "mixins": [
     "BallLightningMixin",
-    "BallLightningRendererMixin"
+    "BallLightningRendererMixin",
+    "FireArrowProjectileMixin",
+    "FireArrowSpellMixin"
   ],
   "injectors": {
-    "defaultRequire": 0
+    "defaultRequire": 1
   }
 }

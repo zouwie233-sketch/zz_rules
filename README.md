@@ -1,64 +1,63 @@
-# ZZ's Rules 1.0.9
+# ZZ's Rules 1.0.10
 
-Minecraft: 1.21.1  
-NeoForge: 21.1.234  
-Target mod: Iron's Spells 'n Spellbooks 1.21.1-3.15.4
+GitHub-ready source project for:
 
-## Purpose
+- Minecraft 1.21.1
+- NeoForge 21.1.234
+- Java 21
+- Iron's Spells 'n Spellbooks 1.21.1-3.15.4
 
-`zz_rules` is a small NeoForge add-on that patches Iron's Spells 'n Spellbooks Ball Lightning hardcoded behavior.
+## Included behavior patches
 
-Version 1.0.9 is the production/cleanup build after the 1.0.8 full trace diagnostic build.
+### Ball Lightning
 
-## Gameplay changes kept
+- Speed: `0.6F -> 1.5F`
+- Block-bounce removal threshold: `6 -> 20`
+- Lifetime: `100 -> 300 ticks`
+- Client renderer late-life scale timing: `90/95 -> 290/295`
 
-- Ball Lightning speed: `0.6F -> 1.5F`
-- Ball Lightning block bounce removal threshold: `6 -> 20`
-- Ball Lightning lifetime removal threshold: `100 ticks -> 300 ticks`
+### Fire Arrow / 爆裂炽热箭
 
-## 1.0.9 visual fix
+- Projectile speed: `2.0F -> 2.2F`
+- Explosion/AOE radius: `3.0F -> 4.0F`
+- Projectile lifetime: unchanged (`300 ticks`, inherited from the original projectile system)
+- Direct damage: unchanged
+- AOE damage multiplier/falloff: unchanged
+- Existing Iron's spell configuration/global damage multiplier remains authoritative
 
-Iron's original Ball Lightning renderer starts a late-life scaling animation at `tickCount > 90` with offset `95.0F`, because the original projectile dies near `100 ticks`.
+## Performance design
 
-Since ZZ's Rules extends the lifetime to `300 ticks`, 1.0.9 retimes the renderer:
-
-- Renderer late-life scale start: `90 -> 290`
-- Renderer late-life scale offset: `95.0F -> 295.0F`
-
-This prevents the projectile from becoming extremely huge during the extended 100-300 tick lifetime while preserving the original final-moment visual effect.
-
-## Diagnostics removed
-
-1.0.8 intentionally traced the full cast chain and wrote many log lines. 1.0.9 removes those heavy diagnostics:
-
-Removed from the runtime package:
-
-- AbstractSpell tracing
-- BallLightningSpell cast tracing
-- Scroll.use tracing
-- CastPacket / QuickCastPacket / OnClientCastPacket tracing
-- EntityJoinLevelEvent tracing
-- per-projectile tick diagnostic logging
-- fallback per-tick speed controller
-
-Kept:
-
-- one startup line
-- compact Mixin plugin load line
-- actual Ball Lightning behavior patches
+- No global entity scan
+- No world-tick event
+- No per-tick fallback controller
+- No cast-packet tracing
+- No spell-chain diagnostics
+- Only constant/return-value patches in methods already called by Iron's
+- Compact startup logging only
 
 ## Build
 
-Use the bundled Gradle Wrapper:
+Windows:
+
+```bat
+gradlew.bat clean build --stacktrace --no-daemon
+```
+
+Linux/macOS/GitHub Actions:
 
 ```bash
-./gradlew --no-daemon build
+./gradlew clean build --stacktrace --no-daemon
 ```
 
-The mod JAR is produced in:
+The build also runs:
+
+- `verifySourceLayout`
+- `verifyBuiltJar`
+
+Runtime JAR:
 
 ```text
-build/libs/zz_rules-1.0.9.jar
+build/libs/zz_rules-1.0.10.jar
 ```
 
-Use only the main JAR in the Minecraft `mods` folder. Do not place the `-sources.jar` file into `mods`.
+The `-sources.jar` file is for source browsing and must not be placed in the Minecraft `mods` directory.

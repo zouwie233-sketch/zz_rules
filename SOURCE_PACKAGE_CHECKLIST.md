@@ -1,4 +1,4 @@
-# Source package checklist — ZZ's Rules 1.0.9
+# Source package checklist — ZZ's Rules 1.0.10
 
 ## Required GitHub-ready files
 
@@ -12,44 +12,35 @@
 - [x] `src/`
 - [x] `.github/workflows/build-mod.yml`
 - [x] `.gitignore`
+- [x] `.gitignore` exception: `!gradle/wrapper/gradle-wrapper.jar`
 
-## .gitignore rule
+## Functional scope
 
-The source package keeps the required exception:
+- [x] Ball Lightning speed `1.5`
+- [x] Ball Lightning bounce threshold `20`
+- [x] Ball Lightning lifetime `300 ticks`
+- [x] Ball Lightning renderer lifetime synchronization
+- [x] Fire Arrow speed `2.2`
+- [x] Fire Arrow radius `4.0`
+- [x] Fire Arrow damage path untouched
+- [x] Fire Arrow lifetime untouched
 
-```gitignore
-*.jar
-!gradle/wrapper/gradle-wrapper.jar
+## Performance scope
+
+- [x] No global entity scan
+- [x] No world-tick listener
+- [x] No per-projectile tick correction
+- [x] No packet/cast-chain tracing
+- [x] No repeated runtime diagnostic logging
+
+## Build verification
+
+The project defines and runs:
+
+```text
+verifySourceLayout
+verifyBuiltJar
+clean build
 ```
 
-## Runtime scope
-
-1.0.9 intentionally keeps only production patch mixins:
-
-- `BallLightningMixin`
-- `BallLightningRendererMixin`
-
-Removed from 1.0.9:
-
-- full cast-chain diagnostics
-- scroll diagnostics
-- packet diagnostics
-- entity join diagnostics
-- tick spam diagnostics
-- fallback per-tick speed controller
-
-## Behavior patch values
-
-- speed: `1.5F`
-- bounce limit: `20`
-- lifetime: `300 ticks`
-- renderer late-life scale start: `290`
-- renderer late-life scale offset: `295.0F`
-
-## Packaging hygiene
-
-- [x] no `build/` directory in source package
-- [x] no `.class` files in source package
-- [x] no copied Iron's Spellbooks JAR
-- [x] no fake/stub `net.minecraft`, `net.neoforged`, `org.spongepowered`, `io.redspace` source trees
-- [x] no full diagnostic source package remnants
+GitHub Actions additionally checks the generated runtime JAR for metadata, mixin configuration, and the two Fire Arrow mixin classes.

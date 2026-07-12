@@ -1,3 +1,5 @@
+import java.util.zip.ZipFile
+
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.107'
@@ -24,11 +26,11 @@ neoForge {
     runs {
         client {
             client()
-            systemProperty 'forge.logging.console.level', 'debug'
+            systemProperty 'forge.logging.console.level', 'info'
         }
         server {
             server()
-            systemProperty 'forge.logging.console.level', 'debug'
+            systemProperty 'forge.logging.console.level', 'info'
         }
     }
 
@@ -78,4 +80,95 @@ jar {
                 'Automatic-Module-Name'   : 'com.zz.rules'
         ])
     }
+}
+
+// Verifies that the GitHub-ready source package contains every critical build file.
+tasks.register('verifySourceLayout') {
+    group = 'verification'
+    description = 'Checks Gradle wrapper, project files, resources, mixin sources, and gitignore exception.'
+
+    doLast {
+        def requiredFiles = [
+                'gradle/wrapper/gradle-wrapper.jar',
+                'gradle/wrapper/gradle-wrapper.properties',
+                'gradlew',
+                'gradlew.bat',
+                'build.gradle',
+                'settings.gradle',
+                'gradle.properties',
+                '.gitignore',
+                '.github/workflows/build-mod.yml',
+                'scripts/verify_source_package.py',
+                'src/main/java/com/zz/rules/ZZRules.java',
+                'src/main/java/com/zz/rules/mixin/BallLightningMixin.java',
+                'src/main/java/com/zz/rules/mixin/BallLightningRendererMixin.java',
+                'src/main/java/com/zz/rules/mixin/FireArrowProjectileMixin.java',
+                'src/main/java/com/zz/rules/mixin/FireArrowSpellMixin.java',
+                'src/main/java/com/zz/rules/mixin/ZZRulesMixinPlugin.java',
+                'src/main/resources/META-INF/neoforge.mods.toml',
+                'src/main/resources/zz_rules.mixins.json'
+        ]
+
+        requiredFiles.each { path ->
+            def candidate = file(path)
+            if (!candidate.isFile() || candidate.length() == 0L) {
+                throw new GradleException("Required source-package file missing or empty: ${path}")
+            }
+        }
+
+        def ignoreText = file('.gitignore').getText('UTF-8')
+        if (!ignoreText.contains('!gradle/wrapper/gradle-wrapper.jar')) {
+            throw new GradleException('.gitignore must preserve gradle/wrapper/gradle-wrapper.jar')
+        }
+
+        def mixinConfig = file('src/main/resources/zz_rules.mixins.json').getText('UTF-8')
+        [
+                'BallLightningMixin',
+                'BallLightningRendererMixin',
+                'FireArrowProjectileMixin',
+                'FireArrowSpellMixin'
+        ].each { mixinName ->
+            if (!mixinConfig.contains('"' + mixinName + '"')) {
+                throw new GradleException("Mixin config is missing ${mixinName}")
+            }
+        }
+    }
+}
+
+// Opens the produced runtime JAR and verifies that its mandatory metadata and classes were packaged.
+tasks.register('verifyBuiltJar') {
+    group = 'verification'
+    description = 'Checks the runtime JAR contents after packaging.'
+    dependsOn tasks.named('jar')
+
+    doLast {
+        def runtimeJar = tasks.named('jar').get().archiveFile.get().asFile
+        if (!runtimeJar.isFile() || runtimeJar.length() == 0L) {
+            throw new GradleException("Runtime JAR was not produced: ${runtimeJar}")
+        }
+
+        def requiredEntries = [
+                'META-INF/neoforge.mods.toml',
+                'zz_rules.mixins.json',
+                'com/zz/rules/ZZRules.class',
+                'com/zz/rules/mixin/BallLightningMixin.class',
+                'com/zz/rules/mixin/BallLightningRendererMixin.class',
+                'com/zz/rules/mixin/FireArrowProjectileMixin.class',
+                'com/zz/rules/mixin/FireArrowSpellMixin.class',
+                'com/zz/rules/mixin/ZZRulesMixinPlugin.class'
+        ]
+
+        new ZipFile(runtimeJar).withCloseable { zip ->
+            requiredEntries.each { entryName ->
+                if (zip.getEntry(entryName) == null) {
+                    throw new GradleException("Runtime JAR is missing required entry: ${entryName}")
+                }
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('verifySourceLayout')
+    dependsOn tasks.named('verifyBuiltJar')
 }
